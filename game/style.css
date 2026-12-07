@@ -1,0 +1,213 @@
+/* Pip & the Last Light — presentation: a warm storybook frame around the
+   painted scene, a dialogue box you can click through, and an inventory
+   strip at the bottom. Hotspots glow gold; the selected item lifts. */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: #101623;
+  font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif;
+  color: #f3e9d2;
+}
+
+#app {
+  width: 1280px;
+  height: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: #1a2436;
+  box-shadow: 0 0 60px rgba(0, 0, 0, 0.6);
+  position: relative;
+  overflow: hidden;
+}
+
+/* ---- HUD ---- */
+#hud {
+  height: 52px;
+  flex: 0 0 52px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 0 18px;
+  background: linear-gradient(#2a3550, #1f2940);
+  border-bottom: 2px solid #d9a441;
+}
+#chapter-title { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; color: #ffe9a8; white-space: nowrap; }
+#chapter-hint { font-size: 14px; color: #a8b8d0; font-style: italic; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+#moves { font-size: 14px; color: #d8c9a3; white-space: nowrap; }
+.hud-btn {
+  font: inherit;
+  font-size: 14px;
+  background: #3a4a68;
+  color: #ffe9a8;
+  border: 1px solid #d9a441;
+  border-radius: 8px;
+  padding: 6px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.hud-btn:hover { background: #4a5a7c; }
+
+/* ---- stage ---- */
+#stage {
+  position: relative;
+  flex: 0 0 640px;
+  height: 640px;
+  background: #0e1a33;
+}
+#scene { width: 1280px; height: 640px; display: block; }
+#tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: rgba(20, 26, 44, 0.92);
+  border: 1px solid #d9a441;
+  color: #ffe9a8;
+  font-size: 14px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  opacity: 0;
+  transition: opacity 0.12s;
+  z-index: 5;
+  white-space: nowrap;
+}
+#tooltip.show { opacity: 1; }
+
+.hotspot { cursor: pointer; }
+.hotspot-hit { fill: rgba(0, 0, 0, 0); stroke: none; }
+.hotspot-ring {
+  fill: none;
+  stroke: #ffd23e;
+  stroke-width: 3;
+  stroke-dasharray: 10 7;
+  opacity: 0.45;
+  animation: ringpulse 2.2s ease-in-out infinite;
+}
+.hotspot:hover .hotspot-ring { opacity: 1; stroke-width: 4; animation: none; }
+@keyframes ringpulse {
+  0%, 100% { opacity: 0.3; }
+  50% { opacity: 0.65; }
+}
+/* The bob, breathe, flicker and spin animations use the individual
+   transform properties (translate / scale / rotate), NOT the transform
+   property: a CSS transform would override the SVG transform attribute
+   that positions Pip, Beak and Miso, and fling them to the origin. */
+.flame { transform-origin: center; animation: flicker 0.9s ease-in-out infinite alternate; }
+@keyframes flicker {
+  from { scale: 1 1; opacity: 0.9; }
+  to { scale: 0.94 1.12; opacity: 1; }
+}
+.gear { transition: transform 0.4s ease; }
+.gear-done { filter: brightness(1.25) saturate(1.3); }
+.gear-spun { animation: spin 1.6s linear infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes spin { to { rotate: 360deg; } }
+.star-picked { animation: starshine 1.2s ease-in-out infinite alternate; }
+@keyframes starshine {
+  from { opacity: 0.85; }
+  to { opacity: 1; }
+}
+.pip { animation: bob 3.2s ease-in-out infinite; }
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -3px; }
+}
+.beak { animation: bob 2.6s ease-in-out infinite; }
+.miso { animation: breathe 3.8s ease-in-out infinite; transform-origin: center; transform-box: fill-box; }
+@keyframes breathe {
+  0%, 100% { scale: 1 1; }
+  50% { scale: 1 1.04; }
+}
+
+/* ---- dialogue ---- */
+#dialogue {
+  flex: 0 0 76px;
+  margin: 10px 14px 0;
+  background: linear-gradient(#2b2118, #241b12);
+  border: 2px solid #8a6d3b;
+  border-radius: 10px;
+  padding: 10px 16px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+#dialogue:hover { border-color: #d9a441; }
+#dialogue.idle { opacity: 0.85; }
+#dlg-speaker { font-size: 14px; font-weight: 700; letter-spacing: 0.5px; }
+#dlg-text { font-size: 17px; line-height: 1.35; color: #f7efdc; }
+#dlg-more { font-size: 12px; color: #d9a441; text-align: right; }
+
+/* ---- inventory ---- */
+#inventory-bar {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 12px;
+}
+#inv-label { font-size: 13px; color: #a8b8d0; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+#inventory { display: flex; gap: 10px; flex: 1; }
+.slot {
+  width: 92px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #2a3550;
+  border: 2px solid #55688a;
+  border-radius: 10px;
+  padding: 4px 6px;
+  cursor: pointer;
+  color: #f3e9d2;
+}
+.slot:hover { border-color: #d9a441; }
+.slot.selected { border-color: #ffd23e; background: #4a3d1e; transform: translateY(-3px); box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4); }
+.slot.empty { cursor: default; opacity: 0.45; }
+.slot-icon { width: 40px; height: 40px; flex: 0 0 40px; display: flex; align-items: center; justify-content: center; }
+.slot-icon svg { width: 40px; height: 40px; }
+.slot-name { font-size: 12px; line-height: 1.2; text-align: left; }
+#inv-count { font-size: 13px; color: #a8b8d0; white-space: nowrap; }
+
+/* ---- overlays ---- */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(8, 12, 24, 0.82);
+  z-index: 10;
+}
+.overlay.show { display: flex; }
+.panel {
+  width: 640px;
+  background: linear-gradient(#2a3550, #1c2740);
+  border: 2px solid #d9a441;
+  border-radius: 16px;
+  padding: 36px 44px;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+.panel h1 { margin: 0 0 6px; font-size: 40px; color: #ffe9a8; letter-spacing: 1px; }
+.panel h2 { margin: 0 0 14px; font-size: 16px; font-weight: 400; color: #a8b8d0; font-style: italic; }
+.panel p { font-size: 16px; line-height: 1.5; color: #e8e0cc; }
+.panel .keys { font-size: 13px; color: #8fa0b8; margin-top: 18px; }
+.big-btn {
+  font: inherit;
+  font-size: 19px;
+  font-weight: 700;
+  background: #d9a441;
+  color: #241b12;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 34px;
+  margin-top: 14px;
+  cursor: pointer;
+}
+.big-btn:hover { background: #ffd23e; }
+#win-stats { font-size: 17px; color: #ffe9a8; }
+#win .panel { background: linear-gradient(#3a2c14, #1c2740); }

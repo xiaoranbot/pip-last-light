@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pip &amp; the Last Light — a point-and-click adventure</title>
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header id="hud">
+    <span id="chapter-title">Chapter 1 — The Cottage</span>
+    <span id="chapter-hint">Gather oil, matches and the lens cloth.</span>
+    <span id="moves">Moves: 0</span>
+    <button id="hint-btn" class="hud-btn" title="Ask for a hint (H)">💡 Hint</button>
+    <button id="mute-btn" class="hud-btn" title="Toggle sound (M)">🔊 Sound</button>
+  </header>
+
+  <div id="stage">
+    <svg id="scene" viewBox="0 0 1280 640" role="img" aria-label="The painted scene: click the glowing rings to look, take and use things"></svg>
+    <div id="tooltip" role="status"></div>
+  </div>
+
+  <div id="dialogue" title="Click to continue">
+    <span id="dlg-speaker">Pip</span>
+    <span id="dlg-text">The lamp must be lit before dawn.</span>
+    <span id="dlg-more"></span>
+  </div>
+
+  <div id="inventory-bar">
+    <span id="inv-label">Inventory</span>
+    <div id="inventory"></div>
+    <span id="inv-count">0 items</span>
+  </div>
+
+  <div id="title" class="overlay show">
+    <div class="panel">
+      <h1>Pip &amp; the Last Light</h1>
+      <h2>A point-and-click adventure on Grey Rock</h2>
+      <p>Storm night. The great lamp is dark, and the ships are coming in.
+      Help Pip the lighthouse keeper gather what he needs, climb the winding
+      stair, and light the lamp before dawn — with a gull, a cat, and three
+      stubborn gears for company.</p>
+      <p>Click the glowing rings to look, take and use things. Click an item
+      in your inventory to pick it up, then click where it belongs.</p>
+      <button id="start-btn" class="big-btn">Begin the night</button>
+      <p class="keys">Mouse to play · H hint · M sound · Esc put an item away</p>
+    </div>
+  </div>
+
+  <div id="win" class="overlay">
+    <div class="panel">
+      <h1>The Light Is Lit</h1>
+      <h2>Dawn breaks over the Grey Sea</h2>
+      <p>The beam sweeps out across the water, steady and gold, and the ships
+      turn safe toward harbour. Captain Beak caws his approval. Miso, down in
+      the cottage, purrs in her sleep — she knew all along.</p>
+      <p id="win-stats"></p>
+      <button id="again-btn" class="big-btn">Play again</button>
+    </div>
+  </div>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
